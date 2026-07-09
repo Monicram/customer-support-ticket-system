@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support System - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="d-flex align-items-center justify-content-center" style="height: 100vh;">
+    
+    <div class="custom-card p-5 fade-in" style="width: 100%; max-width: 400px;">
+        <h2 class="text-center mb-4">SupportDesk<span class="text-primary">.ai</span></h2>
+        
+        <div id="error-msg" class="alert alert-danger d-none"></div>
+
+        <form id="login-form">
+            <div class="mb-3">
+                <label for="email" class="form-label">Email address</label>
+                <input type="email" class="form-control" id="email" value="admin@example.com" required>
+            </div>
+            <div class="mb-4">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" value="password123" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 mb-3" id="login-btn">
+                <span class="spinner-border spinner-border-sm d-none" id="login-spinner" role="status" aria-hidden="true"></span>
+                Login
+            </button>
+            <div class="text-center">
+                <small class="text-muted">Hint: admin@example.com / password123</small><br/>
+                <small class="text-muted">Hint: agent1@example.com / password123</small><br/>
+                <small class="text-muted">Hint: customer1@example.com / password123</small>
+            </div>
+        </form>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Redirect if already logged in
+        if (ApiService.token) {
+            window.location.href = 'dashboard.html';
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('login-btn');
+            const spinner = document.getElementById('login-spinner');
+            const errorMsg = document.getElementById('error-msg');
+            
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+            errorMsg.classList.add('d-none');
+            
+            try {
+                await ApiService.login(email, password);
+                window.location.href = 'dashboard.html';
+            } catch (err) {
+                errorMsg.textContent = err.message;
+                errorMsg.classList.remove('d-none');
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('d-none');
+            }
+        });
+    </script>
+</body>
+</html>
